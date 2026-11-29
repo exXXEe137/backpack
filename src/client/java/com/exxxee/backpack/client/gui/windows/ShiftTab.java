@@ -12,7 +12,7 @@ import net.minecraft.resources.Identifier;
 
 public class ShiftTab extends ImageButton {
 
-    private static final WidgetSprites sprites = new WidgetSprites(Identifier.fromNamespaceAndPath(ExxxeeBackpack.MOD_ID, "shifttab"));
+    private static final WidgetSprites sprites = new WidgetSprites(Identifier.fromNamespaceAndPath(ExxxeeBackpack.MOD_ID,"shift_tab_1"), Identifier.fromNamespaceAndPath(ExxxeeBackpack.MOD_ID,"shift_tab_2"));
     static final int width = 10;
     static final int height = 5;
 
