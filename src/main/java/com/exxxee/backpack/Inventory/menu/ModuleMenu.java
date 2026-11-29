@@ -23,11 +23,6 @@ public class ModuleMenu extends AbstractBackpackMenu {
         }
     }
 
-    /**
-     * 模块格子一变，先照父类把这份菜单的格子同步给客户端，
-     * 再把模块内容写回身上那件背架的 SHELF_MODULES。
-     * 写回只写数据，不发包；否则一次点击会在中途把状态推回客户端。
-     */
     @Override
     public void slotsChanged(Container container) {
         super.slotsChanged(container);

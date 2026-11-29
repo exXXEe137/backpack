@@ -28,8 +28,6 @@ public class BackpackMultiPlayerGameMode {
             return;
         }
 
-        // 创造模式的快速移动不做本地预测：交给服务端用它自己那份菜单走一次真正的 clicked。
-        // 本地不搬、也不发“最终状态”表，就不会出现把玩家库存/盔甲当落点写死的可能。
         if (player.hasInfiniteMaterials() && containerInput == ContainerInput.QUICK_MOVE) {
             ClientPlayNetworking.send(new ServerboundWindowClickPayload(windowId, slotNum, buttonNum, containerInput,
                     EMPTY_HASHES, EMPTY_STACKS, EMPTY_STACKS, EMPTY_STACKS));

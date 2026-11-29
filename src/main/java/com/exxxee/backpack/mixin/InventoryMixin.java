@@ -12,15 +12,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * 物品栏溢出进背包。
- *
- * 拦在 HEAD：先问本体两个公开方法还有没有地方放，有就交回原版；没有才试模块。
- * 不能在 RETURN 兜底——创造模式下原版放不下时会直接把栈清零并返回 true（“创造模式不掉落”），
- * 返回 false 的分支根本走不到，所以捡起来就凭空没了。
- *
- * 显式指定 slot 的调用（{@code placeItemBackInInventory} 那种）不接管，只处理 {@code add(-1, stack)}。
- */
 @Mixin(Inventory.class)
 public abstract class InventoryMixin {
 
@@ -40,7 +31,6 @@ public abstract class InventoryMixin {
         }
     }
 
-    /** 配方书的可用材料：把已装备模块里的物品也算上。 */
     @Inject(method = "fillStackedContents(Lnet/minecraft/world/entity/player/StackedItemContents;)V", at = @At("TAIL"))
     private void backpack$accountModules(final StackedItemContents contents, final CallbackInfo ci) {
         BackpackRecipeSupport.account(((Inventory) (Object) this).player, contents);

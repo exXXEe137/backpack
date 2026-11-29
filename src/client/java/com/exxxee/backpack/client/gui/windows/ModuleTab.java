@@ -32,14 +32,6 @@ public class ModuleTab extends ImageButton {
         return this.index;
     }
 
-//    private static void press(Button button) {
-//        ModuleTab tab = (ModuleTab) button;
-//        if (tab.isSelected()) {
-//            tab.unselect();
-//        } else {
-//            tab.select();
-//        }
-//    }
 
     public void select() {
         this.selected = true;

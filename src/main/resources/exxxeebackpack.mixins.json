@@ -8,7 +8,6 @@
         "AbstractContainerMenuAccessor",
         "AbstractContainerMenuMixin",
         "PlayerMixin",
-        "ServerPlayerMixin",
         "PlayerListMixin",
         "LivingEntityMixin"
     ],

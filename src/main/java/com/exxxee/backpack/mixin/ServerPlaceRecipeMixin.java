@@ -13,12 +13,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * 点配方时先把模块里的材料搬进物品栏。
- *
- * 原版 {@code moveItemToGrid} 只在玩家物品栏的格子里找材料；找不到就整次摆放弃。
- * 这里在它找之前补一格：物品栏里没有匹配的，就从模块里搬一份进来，让它照常拿。
- */
 @Mixin(ServerPlaceRecipe.class)
 public abstract class ServerPlaceRecipeMixin {
 
