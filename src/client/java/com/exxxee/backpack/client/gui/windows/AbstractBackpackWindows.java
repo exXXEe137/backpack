@@ -320,6 +320,14 @@ public abstract class AbstractBackpackWindows<T extends AbstractBackpackMenu> ex
         return this.menu;
     }
 
+    protected int getHostLeftPos() {
+        return this.hostLeftPos;
+    }
+
+    protected int getHostTopPos() {
+        return this.hostTopPos;
+    }
+
     protected boolean hasClickedOutside(final double mx, final double my, final int xo, final int yo) {
         return mx < xo || my < yo || mx >= xo + this.windowWidth || my >= yo + this.windowHeight;
     }

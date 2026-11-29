@@ -16,6 +16,7 @@ public class ModuleWindow extends AbstractBackpackWindows<ModuleMenu> {
 
     private static final int WIDTH = 10 + 3 * 18;
     private static final int HEIGHT = 9 * 18 + 14;
+    private static final int GAP = 0;
     private static final int SHELF_AND_TAB = 24 + 7;
 
     public ModuleWindow(int x, int y, ModuleMenu menu) {
@@ -35,8 +36,10 @@ public class ModuleWindow extends AbstractBackpackWindows<ModuleMenu> {
     @Override
     protected void repositionElements() {
         super.repositionElements();
-        this.windowLeft -= SHELF_AND_TAB;
-        this.windowRight -= SHELF_AND_TAB;
+        ShelfWindow shelf = this.shelfWindow();
+        int right = shelf != null ? shelf.outerLeft() - GAP : this.getHostLeftPos() - SHELF_AND_TAB;
+        this.windowRight = right;
+        this.windowLeft = right - WIDTH;
     }
 
     @Override

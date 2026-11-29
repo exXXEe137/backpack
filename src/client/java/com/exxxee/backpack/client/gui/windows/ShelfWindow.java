@@ -20,11 +20,16 @@ import java.util.List;
 public class ShelfWindow extends AbstractBackpackWindows<ShelfMenu> {
 
     private static final Identifier SHELF_BACKGROUND_SPRITE = Identifier.fromNamespaceAndPath(ExxxeeBackpack.MOD_ID, "shelf_background");
+    private static final int SHIFT_TAB_TOP = 1;
+    private static final int SHIFT_TAB_BOTTOM = 79;
     private ShelfMenu menu;
     private static final int width = 24;
     private static final int height = 86;
     private ModuleTab selectedTab;
     private List<ModuleTab> moduleTabs =  new ArrayList<>(4);
+    private boolean collapsed;
+    private ShiftTab topShiftTab;
+    private ShiftTab bottomShiftTab;
 
     protected ShelfWindow(int x, int y, ShelfMenu menu) {
         super(x, y, menu, width, height);
@@ -49,35 +54,83 @@ public class ShelfWindow extends AbstractBackpackWindows<ShelfMenu> {
                 }
             }
         }
+        if (this.topShiftTab == null) {
+            this.topShiftTab = this.addRenderableWidget(new ShiftTab(0, 0));
+            this.bottomShiftTab = this.addRenderableWidget(new ShiftTab(0, 0));
+        }
     }
 
     @Override
     protected void repositionElements() {
         super.repositionElements();
+        int columnLeft = this.tabColumnLeft();
+        if (this.collapsed) {
+            this.windowLeft = this.windowRight;
+        }
         for (ModuleTab tab : this.moduleTabs) {
             if (tab == null) continue;
-            int index = tab.index();
-            tab.setX(this.windowLeft - 8);
-            tab.setY(this.windowTop + 6 + index * 18);
+            tab.setX(columnLeft);
+            tab.setY(this.windowTop + 6 + tab.index() * 18);
+        }
+        if (this.topShiftTab != null) {
+            this.topShiftTab.setX(columnLeft);
+            this.topShiftTab.setY(this.windowTop + SHIFT_TAB_TOP);
+            this.bottomShiftTab.setX(columnLeft);
+            this.bottomShiftTab.setY(this.windowTop + SHIFT_TAB_BOTTOM);
+        }
+    }
+
+    private int tabColumnLeft() {
+        return this.collapsed ? this.getHostLeftPos() - ShiftTab.width : this.getHostLeftPos() - width - 8;
+    }
+
+    int outerLeft() {
+        return this.tabColumnLeft();
+    }
+
+    void toggleCollapsed() {
+        this.collapsed = !this.collapsed;
+        this.repositionElements();
+        this.repositionModuleWindows();
+    }
+
+    private void repositionModuleWindows() {
+        if (!(Minecraft.getInstance().screen instanceof BackpackWindowHost host)) return;
+        for (AbstractBackpackMenu menu : ((IBackpackHost) Minecraft.getInstance().player).getBackpackMenus()) {
+            if (!(menu instanceof ModuleMenu moduleMenu)) continue;
+            if (host.getBackpackWindow(moduleMenu.containerId) instanceof ModuleWindow moduleWindow) {
+                moduleWindow.repositionElements();
+            }
         }
     }
 
     @Override
     public void extractBackground (final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
+        if (this.collapsed) return;
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SHELF_BACKGROUND_SPRITE, windowLeft, windowTop,  width, height);
     }
 
     @Override
     public void extractContents (final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
-        super.extractContents(graphics, mouseX, mouseY, a);
+        if (!this.collapsed) super.extractContents(graphics, mouseX, mouseY, a);
         for  (ModuleTab moduleTab : moduleTabs) {
             if(moduleTab == null) continue;
             moduleTab.extractContents(graphics, mouseX, mouseY, a);
+        }
+        if (this.topShiftTab != null) {
+            this.topShiftTab.extractContents(graphics, mouseX, mouseY, a);
+            this.bottomShiftTab.extractContents(graphics, mouseX, mouseY, a);
         }
     }
 
     @Override
     public boolean isMouseOver (final double mouseX, final double mouseY) {
+        if (this.collapsed) {
+            int left = this.tabColumnLeft();
+            int top = this.windowTop + SHIFT_TAB_TOP;
+            int bottom = this.windowTop + SHIFT_TAB_BOTTOM + ShiftTab.height;
+            return mouseX >= left && mouseX < left + ShiftTab.width && mouseY >= top && mouseY < bottom;
+        }
         return mouseX >= this.windowLeft - 8 && mouseX < this.windowRight && mouseY >= this.windowTop && mouseY < this.windowBottom;
     }
 
@@ -117,7 +170,7 @@ public class ShelfWindow extends AbstractBackpackWindows<ShelfMenu> {
             if (slot.getItem().is(BackpackItems.BACKPACK_MODULE)) {
                 ModuleTab tab = this.moduleTabs.get(index);
                 if (tab == null) {
-                    tab = new ModuleTab(this.windowLeft - 8, this.windowTop + 6 + index * 18, index, this::onTabPress);
+                    tab = new ModuleTab(this.tabColumnLeft(), this.windowTop + 6 + index * 18, index, this::onTabPress);
                     this.moduleTabs.set(index, tab);
                     this.addRenderableWidget(tab);
                     if (this.isInvoked(index)) {
