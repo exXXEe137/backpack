@@ -34,6 +34,7 @@ public class ShelfWindow extends AbstractBackpackWindows<ShelfMenu> {
     protected ShelfWindow(int x, int y, ShelfMenu menu) {
         super(x, y, menu, width, height);
         this.menu = menu;
+        this.collapsed = menu.collapsed;
     }
 
     @Override
@@ -94,6 +95,7 @@ public class ShelfWindow extends AbstractBackpackWindows<ShelfMenu> {
 
     void toggleCollapsed() {
         this.collapsed = !this.collapsed;
+        this.menu.collapsed = this.collapsed;
         this.repositionElements();
         this.repositionModuleWindows();
     }
@@ -206,7 +208,7 @@ public class ShelfWindow extends AbstractBackpackWindows<ShelfMenu> {
     private boolean overTabColumn(final double x, final double y) {
         int count = this.moduleTabs.size();
         if (count == 0) return false;
-        int left = this.windowLeft - 8;
+        int left = this.windowLeft - 9;
         int top = this.windowTop + 6;
         int right = left + ModuleTab.width;
         int bottom = top + (count - 1) * 18 + ModuleTab.height;

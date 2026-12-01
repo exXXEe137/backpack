@@ -19,6 +19,8 @@ import net.minecraft.world.item.ItemStack;
 
 public class ShelfMenu extends AbstractBackpackMenu implements ContainerListener {
 
+    public boolean collapsed;
+
     public ShelfMenu(int windowId, Player player, Container container) {
         super(windowId, player);
         for (int i = 0; i < container.getContainerSize(); i++) {
