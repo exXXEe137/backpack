@@ -26,12 +26,10 @@ public class ShelfContainer implements Container {
         List<ItemStack> modules = chest.is(BackpackItems.BACKPACK_SHELF)
                 ? chest.getOrDefault(BackpackDataComponents.SHELF_MODULES, List.of())
                 : List.of();
-        int size = modules == null ? 0 : modules.size();
+        int size = modules.size();
         this.items = NonNullList.withSize(size, ItemStack.EMPTY);
-        if (modules != null) {
-            for (int i = 0; i < size; i++) {
-                this.items.set(i, modules.get(i).copy());
-            }
+        for (int i = 0; i < size; i++) {
+            this.items.set(i, modules.get(i).copy());
         }
     }
 
@@ -81,8 +79,8 @@ public class ShelfContainer implements Container {
         ItemStack chest = this.player.getItemBySlot(EquipmentSlot.CHEST);
         if (!chest.is(BackpackItems.BACKPACK_SHELF)) return;
         List<ItemStack> snapshot = new ArrayList<>(this.items.size());
-        for (int i = 0; i < this.items.size(); i++) {
-            snapshot.add(this.items.get(i).copy());
+        for (ItemStack stack : this.items) {
+            snapshot.add(stack.copy());
         }
         chest.set(BackpackDataComponents.SHELF_MODULES, snapshot);
     }

@@ -1,8 +1,5 @@
 package com.exxxee.backpack.Inventory.menu;
 
-import com.exxxee.backpack.Inventory.menu.AbstractBackpackMenu;
-import com.exxxee.backpack.Inventory.menu.ShelfMenu;
-import com.exxxee.backpack.Inventory.menu.WindowMenuType;
 import com.exxxee.backpack.Network.WindowSync;
 import com.exxxee.backpack.api.IBackpackHost;
 import com.exxxee.backpack.container.ShelfContainer;
@@ -76,7 +73,7 @@ public final class EquippedWindows {
 
     private static void flush(AbstractBackpackMenu menu) {
         if (menu == null || menu.slots.isEmpty()) return;
-        if (menu.slots.get(0).container instanceof ShelfContainer shelf) {
+        if (menu.slots.getFirst().container instanceof ShelfContainer shelf) {
             shelf.flush();
         }
     }

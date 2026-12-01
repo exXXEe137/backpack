@@ -18,12 +18,6 @@ public final class WindowSync {
     private WindowSync() {
     }
 
-    public static void sync(ServerPlayer player) {
-        for (AbstractBackpackMenu menu : ((IBackpackHost) player).getBackpackMenus()) {
-            sync(player, menu.containerId);
-        }
-    }
-
     public static void sync(ServerPlayer player, int windowId) {
         AbstractBackpackMenu menu = ((IBackpackHost) player).getBackpackMenu(windowId);
         if (menu == null) return;

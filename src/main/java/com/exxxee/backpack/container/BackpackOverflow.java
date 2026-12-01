@@ -68,7 +68,7 @@ public final class BackpackOverflow {
         for (AbstractBackpackMenu menu : host.getBackpackMenus()) {
             if (menu instanceof ShelfMenu shelfMenu
                     && !shelfMenu.slots.isEmpty()
-                    && shelfMenu.slots.get(0).container instanceof ShelfContainer shelf) {
+                    && shelfMenu.slots.getFirst().container instanceof ShelfContainer shelf) {
                 for (int i = 0; i < list.size(); i++) {
                     if (!ItemStack.matches(shelf.getItem(i), list.get(i))) {
                         shelf.setItem(i, list.get(i).copy());
@@ -85,7 +85,7 @@ public final class BackpackOverflow {
             if (menu instanceof ModuleMenu moduleMenu
                     && moduleMenu.shelfSlot == shelfSlot
                     && !moduleMenu.slots.isEmpty()
-                    && moduleMenu.slots.get(0).container instanceof ModuleContainer container) {
+                    && moduleMenu.slots.getFirst().container instanceof ModuleContainer container) {
                 return container;
             }
         }

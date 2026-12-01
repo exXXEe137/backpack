@@ -39,7 +39,7 @@ public abstract class AbstractBackpackMenu extends AbstractContainerMenu {
         Slot slot = this.slots.get(slotIndex);
         if (!slot.hasItem() || !slot.mayPickup(player)) return ItemStack.EMPTY;
         AbstractContainerMenu host = player.containerMenu;
-        if (host == null || host == this) return ItemStack.EMPTY;
+        if (host == this) return ItemStack.EMPTY;
         ItemStack stack = slot.getItem();
         ItemStack original = stack.copy();
         QuickMove.moveOutOfBackpack(player, stack);

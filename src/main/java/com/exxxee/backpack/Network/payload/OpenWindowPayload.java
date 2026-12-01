@@ -10,7 +10,7 @@ public record OpenWindowPayload(int windowId, String menuType) implements Custom
 
     public static final StreamCodec<FriendlyByteBuf, OpenWindowPayload> STREAM_CODEC = CustomPacketPayload.codec(OpenWindowPayload::write, OpenWindowPayload::new);
 
-    public static final CustomPacketPayload.Type<OpenWindowPayload> TYPE = new Type<OpenWindowPayload>(Identifier.fromNamespaceAndPath(ExxxeeBackpack.MOD_ID, "open_window"));
+    public static final CustomPacketPayload.Type<OpenWindowPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ExxxeeBackpack.MOD_ID, "open_window"));
 
     private OpenWindowPayload(final FriendlyByteBuf input) {
         this(input.readVarInt(), input.readUtf());

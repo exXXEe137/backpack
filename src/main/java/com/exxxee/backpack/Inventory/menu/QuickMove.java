@@ -14,7 +14,7 @@ public final class QuickMove {
 
     public static void moveOutOfBackpack(Player player, ItemStack stack) {
         AbstractContainerMenu host = player.containerMenu;
-        if (host == null || stack.isEmpty()) return;
+        if (stack.isEmpty()) return;
         if (!isCreativePicker(host) && host != player.inventoryMenu && moveRanges(host, player, stack, false, false)) {
             return;
         }
@@ -41,7 +41,7 @@ public final class QuickMove {
         } else {
             slot.setChanged();
         }
-        if (module.slots.get(0).container instanceof ModuleContainer modules) {
+        if (module.slots.getFirst().container instanceof ModuleContainer modules) {
             modules.flush();
         }
         module.broadcastChanges();

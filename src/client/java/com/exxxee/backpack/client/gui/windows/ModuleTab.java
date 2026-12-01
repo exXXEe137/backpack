@@ -13,6 +13,7 @@ import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Player;
 
 public class ModuleTab extends ImageButton {
 
@@ -21,7 +22,6 @@ public class ModuleTab extends ImageButton {
     static final int height = 19;
     private final int index;
     private boolean selected = false;
-    private AbstractBackpackWindows<?> window;
 
     public ModuleTab(int x, int y,final int index, Button.OnPress onPress) {
         super(x, y, width, height, sprites, onPress);
@@ -46,7 +46,6 @@ public class ModuleTab extends ImageButton {
         if (host.getBackpackWindow(moduleMenu.containerId) != null) return;
         AbstractBackpackWindows<?> created = MenuWindows.window(moduleMenu);
         if (created == null) return;
-        this.window = created;
         host.setBackpackWindow(moduleMenu.containerId, created);
     }
 
@@ -58,13 +57,14 @@ public class ModuleTab extends ImageButton {
             moduleMenu.invoked = false;
             ClientPlayNetworking.send(new ServerboundModuleInvokePayload(moduleMenu.containerId, false));
         }
-        this.window = null;
         if (!(Minecraft.getInstance().screen instanceof BackpackWindowHost host)) return;
         host.setBackpackWindow(moduleMenu.containerId, null);
     }
 
     private ModuleMenu moduleMenu() {
-        for (AbstractBackpackMenu menu : ((IBackpackHost) Minecraft.getInstance().player).getBackpackMenus()) {
+        Player player = Minecraft.getInstance().player;
+        if (player == null) return null;
+        for (AbstractBackpackMenu menu : ((IBackpackHost) player).getBackpackMenus()) {
             if (menu instanceof ModuleMenu moduleMenu && moduleMenu.shelfSlot == this.index) {
                 return moduleMenu;
             }
@@ -75,8 +75,8 @@ public class ModuleTab extends ImageButton {
 
     @Override
     public void extractContents (final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
-        Identifier sprite = this.sprites.get(this.isActive(), this.selected);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, this.getX(), this.getY(), this.width, this.height);
+        Identifier sprite = sprites.get(this.isActive(), this.selected);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, this.getX(), this.getY(), width, height);
 
     }
 

@@ -34,7 +34,7 @@ public class ModuleMenu extends AbstractBackpackMenu {
         for (AbstractBackpackMenu menu : host.getBackpackMenus()) {
             if (menu instanceof ShelfMenu shelfMenu
                     && !shelfMenu.slots.isEmpty()
-                    && shelfMenu.slots.get(0).container instanceof ShelfContainer shelf) {
+                    && shelfMenu.slots.getFirst().container instanceof ShelfContainer shelf) {
                 shelf.flush();
             }
         }

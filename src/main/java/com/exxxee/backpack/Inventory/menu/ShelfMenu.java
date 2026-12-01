@@ -76,7 +76,7 @@ public class ShelfMenu extends AbstractBackpackMenu implements ContainerListener
 
     private void retarget(ModuleMenu menu, ItemStack stack) {
         if (menu.slots.isEmpty()) return;
-        if (!(menu.slots.get(0).container instanceof ModuleContainer modules) || modules.stack() == stack) return;
+        if (!(menu.slots.getFirst().container instanceof ModuleContainer modules) || modules.stack() == stack) return;
         modules.setStack(stack);
         if (this.player instanceof ServerPlayer serverPlayer) {
             this.sendModule(serverPlayer, menu);
@@ -91,7 +91,7 @@ public class ShelfMenu extends AbstractBackpackMenu implements ContainerListener
 
     private void sendModule(ServerPlayer player, ModuleMenu menu) {
         ItemStack stack = ItemStack.EMPTY;
-        if (!menu.slots.isEmpty() && menu.slots.get(0).container instanceof ModuleContainer modules) {
+        if (!menu.slots.isEmpty() && menu.slots.getFirst().container instanceof ModuleContainer modules) {
             stack = modules.stack();
         }
         ServerPlayNetworking.send(player, new ModuleMenuPayload(menu.containerId, menu.shelfSlot, stack));

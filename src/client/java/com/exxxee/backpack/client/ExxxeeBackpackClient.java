@@ -1,7 +1,7 @@
 package com.exxxee.backpack.client;
 
-import net.fabricmc.api.ClientModInitializer;
 import com.exxxee.backpack.client.network.ClientNetWorking;
+import net.fabricmc.api.ClientModInitializer;
 
 
 public class ExxxeeBackpackClient implements ClientModInitializer {

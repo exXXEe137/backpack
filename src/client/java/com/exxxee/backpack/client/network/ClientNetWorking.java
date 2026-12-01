@@ -10,8 +10,8 @@ import com.exxxee.backpack.Network.payload.OpenWindowPayload;
 import com.exxxee.backpack.Network.payload.WindowContentPayload;
 import com.exxxee.backpack.Network.payload.WindowSlotPayload;
 import com.exxxee.backpack.api.IBackpackHost;
-import com.exxxee.backpack.client.gui.windows.MenuWindows;
 import com.exxxee.backpack.client.gui.windows.BackpackWindowHost;
+import com.exxxee.backpack.client.gui.windows.MenuWindows;
 import com.exxxee.backpack.container.ModuleContainer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.world.entity.player.Player;
@@ -46,7 +46,7 @@ public class ClientNetWorking {
             AbstractBackpackMenu existing = host.getBackpackMenu(payload.windowId());
             if (existing instanceof ModuleMenu moduleMenu) {
                 moduleMenu.shelfSlot = payload.shelfSlot();
-                if (!moduleMenu.slots.isEmpty() && moduleMenu.slots.get(0).container instanceof ModuleContainer modules) {
+                if (!moduleMenu.slots.isEmpty() && moduleMenu.slots.getFirst().container instanceof ModuleContainer modules) {
                     modules.setStack(payload.stack().copy());
                 }
                 return;

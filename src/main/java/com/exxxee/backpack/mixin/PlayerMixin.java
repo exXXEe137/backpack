@@ -36,14 +36,6 @@ public abstract class PlayerMixin implements IBackpackHost, WindowIdIssuer {
         this.backpackMenus.clear();
     }
 
-    @Unique public Collection<Container> getBackpackContainers() {
-        return this.backpackContainers.values();
-    }
-
-    @Unique public Container getBackpackContainer(int windowId) {
-        return this.backpackContainers.get(windowId);
-    }
-
     @Unique public void setBackpackContainer(int windowId, Container container) {
         if (container == null) {
             this.backpackContainers.remove(windowId);

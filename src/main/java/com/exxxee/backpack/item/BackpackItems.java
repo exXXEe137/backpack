@@ -15,7 +15,6 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.List;
 import java.util.function.Function;
 
 public class BackpackItems {
@@ -31,7 +30,7 @@ public class BackpackItems {
     private static Item registerItem(final String name, final Function<Item.Properties, Item> itemFactory, final Item.Properties properties) {
 
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(ExxxeeBackpack.MOD_ID, name));
-        Item item = (Item)itemFactory.apply(properties.setId(key));
+        Item item = itemFactory.apply(properties.setId(key));
 
         if (item instanceof BlockItem blockItem) {
             blockItem.registerBlocks(Item.BY_BLOCK, item);
@@ -40,16 +39,8 @@ public class BackpackItems {
         return Registry.register(BuiltInRegistries.ITEM, key, item);
     }
 
-    private static  Item registerItem(final String name, final Item.Properties properties) {
-        return registerItem(name,BackpackItem::new, properties);
-    }
-
-    private static Item registerItem(final String name, final Function<Item.Properties, Item> itemFactory) {
-        return registerItem(name,itemFactory,new Item.Properties());
-    }
-
-    private static Item registerItem(final String name) {
-        return registerItem(name,BackpackItem::new,new Item.Properties());
+    private static Item registerItem(final String name, final Item.Properties properties) {
+        return registerItem(name, BackpackItem::new, properties);
     }
 
     public static void register() {

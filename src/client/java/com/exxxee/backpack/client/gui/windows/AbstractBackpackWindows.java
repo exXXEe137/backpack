@@ -9,25 +9,21 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.ItemSlotMouseAction;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import org.joml.Vector2i;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -46,7 +42,6 @@ public abstract class AbstractBackpackWindows<T extends AbstractBackpackMenu> ex
     protected int windowBottom;
     protected int windowRight;
 
-    private final List<ItemSlotMouseAction> itemSlotMouseActions;
     @Nullable
     protected Slot hoveredSlot;
     @Nullable
@@ -56,13 +51,11 @@ public abstract class AbstractBackpackWindows<T extends AbstractBackpackMenu> ex
     @Nullable
     private Slot lastClickSlot;
 
-    private AbstractBackpackWindows.@Nullable SnapbackData snapbackData;
-
 
     private boolean isSplittingStack;
     private ItemStack draggingItem = ItemStack.EMPTY;
     private long quickdropTime;
-    protected final Set<Slot> quickCraftSlots = Sets.<Slot>newHashSet();
+    protected final Set<Slot> quickCraftSlots = Sets.newHashSet();
     protected boolean isQuickCrafting;
     private int quickCraftingType;
 
@@ -73,8 +66,7 @@ public abstract class AbstractBackpackWindows<T extends AbstractBackpackMenu> ex
     private boolean doubleclick;
     private ItemStack lastQuickMoved = ItemStack.EMPTY;
 
-    private final List<GuiEventListener> children = Lists.<GuiEventListener>newArrayList();
-    private final List<Renderable> renderables = Lists.<Renderable>newArrayList();
+    private final List<GuiEventListener> children = Lists.newArrayList();
     private final Minecraft minecraft;
     protected final Font font;
 
@@ -92,7 +84,6 @@ public abstract class AbstractBackpackWindows<T extends AbstractBackpackMenu> ex
         this.windowWidth = imageWidth;
         this.windowHeight = imageHeight;
         this.font = font;
-        this.itemSlotMouseActions = new ArrayList();
     }
 
     public final void init(final int hostLeftPos, final int hostTopPos) {
@@ -136,16 +127,6 @@ public abstract class AbstractBackpackWindows<T extends AbstractBackpackMenu> ex
         return xm >= left - 1 && xm < left + w + 1 && ym >= top - 1 && ym < top + h + 1;
     }
 
-    private void onStopHovering(final Slot slot) {
-        if (slot.hasItem()) {
-            for (ItemSlotMouseAction itemMouseAction : this.itemSlotMouseActions) {
-                if (itemMouseAction.matches(slot)) {
-                    itemMouseAction.onStopHovering(slot);
-                }
-            }
-        }
-    }
-
     public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {}
 
     public void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
@@ -153,14 +134,10 @@ public abstract class AbstractBackpackWindows<T extends AbstractBackpackMenu> ex
         int yo = this.windowTop;
         graphics.pose().pushMatrix();
         graphics.pose().translate(xo, yo);
-        Slot previouslyHoveredSlot = this.hoveredSlot;
         this.hoveredSlot = this.getHoveredSlot(mouseX, mouseY);
         this.extractSlotHighlightBack(graphics);
         this.extractSlots(graphics, mouseX, mouseY);
         this.extractSlotHighlightFront(graphics);
-        if (previouslyHoveredSlot != null && previouslyHoveredSlot != this.hoveredSlot) {
-            this.onStopHovering(previouslyHoveredSlot);
-        }
 
         graphics.pose().popMatrix();
     }
@@ -282,12 +259,11 @@ public abstract class AbstractBackpackWindows<T extends AbstractBackpackMenu> ex
         return this.children;
     }
 
-    protected <T extends GuiEventListener & Renderable> T addRenderableWidget(final T widget) {
-        this.renderables.add(widget);
+    protected <W extends GuiEventListener & Renderable> W addRenderableWidget(final W widget) {
         return this.addWidget(widget);
     }
 
-    protected <T extends GuiEventListener> T addWidget(final T widget) {
+    protected <W extends GuiEventListener> W addWidget(final W widget) {
         this.children.add(widget);
         return widget;
     }
@@ -298,17 +274,7 @@ public abstract class AbstractBackpackWindows<T extends AbstractBackpackMenu> ex
     public void tick() {
     }
 
-    public void removed() {
-    }
-
-    public void added() {
-    }
-
     protected void removeWidget(final GuiEventListener widget) {
-        if (widget instanceof Renderable) {
-            this.renderables.remove((Renderable)widget);
-        }
-
         if (this.getFocused() == widget) {
             setFocused(null);
         }
@@ -316,30 +282,12 @@ public abstract class AbstractBackpackWindows<T extends AbstractBackpackMenu> ex
         this.children.remove(widget);
     }
 
-    public T getMenu() {
-        return this.menu;
-    }
-
     protected int getHostLeftPos() {
         return this.hostLeftPos;
     }
 
-    protected int getHostTopPos() {
-        return this.hostTopPos;
-    }
-
     protected boolean hasClickedOutside(final double mx, final double my, final int xo, final int yo) {
         return mx < xo || my < yo || mx >= xo + this.windowWidth || my >= yo + this.windowHeight;
-    }
-
-    void onMouseClickAction(@Nullable final Slot slot, final ContainerInput containerInput) {
-        if (slot != null && slot.hasItem()) {
-            for (ItemSlotMouseAction itemMouseAction : this.itemSlotMouseActions) {
-                if (itemMouseAction.matches(slot)) {
-                    itemMouseAction.onSlotClicked(slot, containerInput);
-                }
-            }
-        }
     }
 
     protected void slotClicked(final Slot slot, int slotId, final int buttonNum, final ContainerInput containerInput) {
@@ -347,7 +295,6 @@ public abstract class AbstractBackpackWindows<T extends AbstractBackpackMenu> ex
             slotId = slot.index;
         }
 
-        this.onMouseClickAction(slot, containerInput);
         BackpackMultiPlayerGameMode.handleContainerInput(this.menu.containerId, slotId, buttonNum, containerInput, this.minecraft.player);
     }
 
@@ -431,7 +378,8 @@ public abstract class AbstractBackpackWindows<T extends AbstractBackpackMenu> ex
         if (super.mouseClicked(event, doubleClick)) {
             return true;
         } else {
-            boolean cloning = this.minecraft.options.keyPickItem.matchesMouse(event) && this.minecraft.player.hasInfiniteMaterials();
+            Player player = this.minecraft.player;
+            boolean cloning = player != null && this.minecraft.options.keyPickItem.matchesMouse(event) && player.hasInfiniteMaterials();
             Slot slot = this.getHoveredSlot(event.x(), event.y());
             this.doubleclick = this.lastClickSlot == slot && doubleClick;
             this.skipNextRelease = false;
@@ -450,11 +398,6 @@ public abstract class AbstractBackpackWindows<T extends AbstractBackpackMenu> ex
                     slotId = -999;
                 }
 
-//                if (this.minecraft.options.touchscreen().get() && clickedOutside && this.menu.getCarried().isEmpty()) {
-//                    this.onClose();
-//                    return true;
-//                }
-
                 if (slotId != -1) {
                     if (this.minecraft.options.touchscreen().get()) {
                         if (slot != null && slot.hasItem()) {
@@ -472,7 +415,7 @@ public abstract class AbstractBackpackWindows<T extends AbstractBackpackMenu> ex
                                 boolean quickKey = slotId != -999 && event.hasShiftDown();
                                 ContainerInput containerInput = ContainerInput.PICKUP;
                                 if (quickKey) {
-                                    this.lastQuickMoved = slot != null && slot.hasItem() ? slot.getItem().copy() : ItemStack.EMPTY;
+                                    this.lastQuickMoved = slot.hasItem() ? slot.getItem().copy() : ItemStack.EMPTY;
                                     containerInput = ContainerInput.QUICK_MOVE;
                                 } else if (slotId == -999) {
                                     containerInput = ContainerInput.THROW;
@@ -558,8 +501,7 @@ public abstract class AbstractBackpackWindows<T extends AbstractBackpackMenu> ex
             if (event.hasShiftDown()) {
                 if (!this.lastQuickMoved.isEmpty()) {
                     for (Slot target : this.menu.slots) {
-                        if (target != null
-                                && target.mayPickup(this.minecraft.player)
+                        if (target.mayPickup(this.minecraft.player)
                                 && target.hasItem()
                                 && target.container == slot.container
                                 && AbstractBackpackMenu.canItemQuickReplace(target, this.lastQuickMoved, true)) {
@@ -595,18 +537,9 @@ public abstract class AbstractBackpackWindows<T extends AbstractBackpackMenu> ex
                     if (slotId != -1 && !this.draggingItem.isEmpty() && canReplace) {
                         this.slotClicked(this.clickedSlot, this.clickedSlot.index, event.button(), ContainerInput.PICKUP);
                         this.slotClicked(slot, slotId, 0, ContainerInput.PICKUP);
-                        if (this.menu.getCarried().isEmpty()) {
-                            this.snapbackData = null;
-                        } else {
+                        if (!this.menu.getCarried().isEmpty()) {
                             this.slotClicked(this.clickedSlot, this.clickedSlot.index, event.button(), ContainerInput.PICKUP);
-                            this.snapbackData = new AbstractBackpackWindows.SnapbackData(
-                                    this.draggingItem, new Vector2i((int)event.x(), (int)event.y()), new Vector2i(this.clickedSlot.x + xo, this.clickedSlot.y + yo), Util.getMillis()
-                            );
                         }
-                    } else if (!this.draggingItem.isEmpty()) {
-                        this.snapbackData = new AbstractBackpackWindows.SnapbackData(
-                                this.draggingItem, new Vector2i((int)event.x(), (int)event.y()), new Vector2i(this.clickedSlot.x + xo, this.clickedSlot.y + yo), Util.getMillis()
-                        );
                     }
 
                     this.clearDraggingState();
@@ -619,7 +552,7 @@ public abstract class AbstractBackpackWindows<T extends AbstractBackpackMenu> ex
                 } else {
                     boolean quickKey = slotId != -999 && event.hasShiftDown();
                     if (quickKey) {
-                        this.lastQuickMoved = slot != null && slot.hasItem() ? slot.getItem().copy() : ItemStack.EMPTY;
+                        this.lastQuickMoved = slot.hasItem() ? slot.getItem().copy() : ItemStack.EMPTY;
                     }
 
                     this.slotClicked(slot, slotId, event.button(), quickKey ? ContainerInput.QUICK_MOVE : ContainerInput.PICKUP);
@@ -634,22 +567,6 @@ public abstract class AbstractBackpackWindows<T extends AbstractBackpackMenu> ex
     public void clearDraggingState() {
         this.draggingItem = ItemStack.EMPTY;
         this.clickedSlot = null;
-    }
-
-    @Override
-    public boolean mouseScrolled(final double x, final double y, final double scrollX, final double scrollY) {
-        if (this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
-            for (ItemSlotMouseAction itemMouseAction : this.itemSlotMouseActions) {
-                if (itemMouseAction.matches(this.hoveredSlot) && itemMouseAction.onMouseScrolled(scrollX, scrollY, this.hoveredSlot.index, this.hoveredSlot.getItem())) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
-    }
-
-    private record SnapbackData(ItemStack item, Vector2i start, Vector2i end, long time) {
     }
 
 }

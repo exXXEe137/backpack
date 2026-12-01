@@ -4,7 +4,6 @@ import com.exxxee.backpack.ExxxeeBackpack;
 import com.exxxee.backpack.Inventory.menu.AbstractBackpackMenu;
 import com.exxxee.backpack.Inventory.menu.ModuleMenu;
 import com.exxxee.backpack.Inventory.menu.ShelfMenu;
-import com.exxxee.backpack.Inventory.slot.ShelfSlot;
 import com.exxxee.backpack.api.IBackpackHost;
 import com.exxxee.backpack.item.BackpackItems;
 import net.minecraft.client.Minecraft;
@@ -13,6 +12,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.entity.player.Player;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,11 +22,11 @@ public class ShelfWindow extends AbstractBackpackWindows<ShelfMenu> {
     private static final Identifier SHELF_BACKGROUND_SPRITE = Identifier.fromNamespaceAndPath(ExxxeeBackpack.MOD_ID, "shelf_background");
     private static final int SHIFT_TAB_TOP = 1;
     private static final int SHIFT_TAB_BOTTOM = 79;
-    private ShelfMenu menu;
+    private final ShelfMenu menu;
     private static final int width = 24;
     private static final int height = 86;
     private ModuleTab selectedTab;
-    private List<ModuleTab> moduleTabs =  new ArrayList<>(4);
+    private final List<ModuleTab> moduleTabs = new ArrayList<>(4);
     private boolean collapsed;
     private ShiftTab topShiftTab;
     private ShiftTab bottomShiftTab;
@@ -102,7 +102,9 @@ public class ShelfWindow extends AbstractBackpackWindows<ShelfMenu> {
 
     private void repositionModuleWindows() {
         if (!(Minecraft.getInstance().screen instanceof BackpackWindowHost host)) return;
-        for (AbstractBackpackMenu menu : ((IBackpackHost) Minecraft.getInstance().player).getBackpackMenus()) {
+        Player player = Minecraft.getInstance().player;
+        if (player == null) return;
+        for (AbstractBackpackMenu menu : ((IBackpackHost) player).getBackpackMenus()) {
             if (!(menu instanceof ModuleMenu moduleMenu)) continue;
             if (host.getBackpackWindow(moduleMenu.containerId) instanceof ModuleWindow moduleWindow) {
                 moduleWindow.repositionElements();
@@ -141,7 +143,9 @@ public class ShelfWindow extends AbstractBackpackWindows<ShelfMenu> {
     }
 
     private boolean isInvoked(int shelfSlot) {
-        for (AbstractBackpackMenu menu : ((IBackpackHost) Minecraft.getInstance().player).getBackpackMenus()) {
+        Player player = Minecraft.getInstance().player;
+        if (player == null) return false;
+        for (AbstractBackpackMenu menu : ((IBackpackHost) player).getBackpackMenus()) {
             if (menu instanceof ModuleMenu moduleMenu && moduleMenu.shelfSlot == shelfSlot) {
                 return moduleMenu.invoked;
             }

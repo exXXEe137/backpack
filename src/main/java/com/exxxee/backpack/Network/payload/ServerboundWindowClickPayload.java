@@ -16,7 +16,7 @@ public record ServerboundWindowClickPayload(int windowId, int slotindex, int but
 
     public static final StreamCodec<FriendlyByteBuf, ServerboundWindowClickPayload> STREAM_CODEC = CustomPacketPayload.codec(ServerboundWindowClickPayload::write, ServerboundWindowClickPayload::new);
 
-    public static final CustomPacketPayload.Type<ServerboundWindowClickPayload> TYPE = new Type<ServerboundWindowClickPayload>(Identifier.fromNamespaceAndPath(ExxxeeBackpack.MOD_ID, "window_click"));
+    public static final CustomPacketPayload.Type<ServerboundWindowClickPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ExxxeeBackpack.MOD_ID, "window_click"));
 
     private ServerboundWindowClickPayload(final FriendlyByteBuf input) {
         this(

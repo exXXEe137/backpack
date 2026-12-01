@@ -9,6 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import static com.exxxee.backpack.item.BackpackItems.MODULE_BLACKLIST;
@@ -45,9 +46,7 @@ public class ModuleContainer implements Container {
     }
 
     private void load() {
-        for (int i = 0; i < this.items.size(); i++) {
-            this.items.set(i, ItemStack.EMPTY);
-        }
+        Collections.fill(this.items, ItemStack.EMPTY);
         ModuleInventoryData data = this.itemStack.get(BackpackDataComponents.MODULE_INVENTORY);
         if (data == null) return;
         NonNullList<ItemStack> loaded = data.toList();
@@ -108,8 +107,8 @@ public class ModuleContainer implements Container {
     public void flush() {
         if (this.itemStack.isEmpty()) return;
         List<ItemStack> snapshot = new ArrayList<>(this.items.size());
-        for (int i = 0; i < this.items.size(); i++) {
-            snapshot.add(this.items.get(i).copy());
+        for (ItemStack stack : this.items) {
+            snapshot.add(stack.copy());
         }
         this.itemStack.set(BackpackDataComponents.MODULE_INVENTORY, ModuleInventoryData.fromList(snapshot));
     }

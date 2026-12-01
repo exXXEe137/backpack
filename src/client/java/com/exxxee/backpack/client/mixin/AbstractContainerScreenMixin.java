@@ -3,7 +3,9 @@ package com.exxxee.backpack.client.mixin;
 import com.exxxee.backpack.Inventory.menu.AbstractBackpackMenu;
 import com.exxxee.backpack.Inventory.menu.ModuleMenu;
 import com.exxxee.backpack.api.IBackpackHost;
-import com.exxxee.backpack.client.gui.windows.*;
+import com.exxxee.backpack.client.gui.windows.AbstractBackpackWindows;
+import com.exxxee.backpack.client.gui.windows.BackpackWindowHost;
+import com.exxxee.backpack.client.gui.windows.MenuWindows;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -35,14 +37,6 @@ public abstract class AbstractContainerScreenMixin implements IBackpackHost, Bac
     @Unique private final Map<Integer, Container> backpackContainers = new LinkedHashMap<>();
     @Unique private final Map<Integer, AbstractBackpackMenu> backpackMenus = new LinkedHashMap<>();
     @Unique private final Map<Integer, AbstractBackpackWindows<?>> backpackWindows = new LinkedHashMap<>();
-
-    @Override public Collection<Container> getBackpackContainers() {
-        return this.backpackContainers.values();
-    }
-
-    @Override public Container getBackpackContainer(int windowId) {
-        return this.backpackContainers.get(windowId);
-    }
 
     @Override public void setBackpackContainer(int windowId, Container container) {
         if (container == null) {

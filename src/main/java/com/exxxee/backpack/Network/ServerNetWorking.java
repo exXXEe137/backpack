@@ -13,11 +13,8 @@ import com.exxxee.backpack.Network.payload.WindowContentPayload;
 import com.exxxee.backpack.Network.payload.WindowSlotPayload;
 import com.exxxee.backpack.api.IBackpackHost;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketSender;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
@@ -78,7 +75,7 @@ public final class ServerNetWorking {
 		for (AbstractBackpackMenu menu : host.getBackpackMenus()) {
 			if (menu instanceof ShelfMenu shelfMenu
 					&& !shelfMenu.slots.isEmpty()
-					&& shelfMenu.slots.get(0).container instanceof ShelfContainer shelf) {
+					&& shelfMenu.slots.getFirst().container instanceof ShelfContainer shelf) {
 				shelf.flush();
 			}
 		}

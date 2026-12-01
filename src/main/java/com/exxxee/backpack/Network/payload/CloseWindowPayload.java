@@ -10,7 +10,7 @@ public record CloseWindowPayload (int windowId) implements CustomPacketPayload{
 
     public static final StreamCodec<FriendlyByteBuf, CloseWindowPayload> STREAM_CODEC = CustomPacketPayload.codec(CloseWindowPayload::write, CloseWindowPayload::new);
 
-    public static final CustomPacketPayload.Type<CloseWindowPayload> TYPE = new Type<CloseWindowPayload>(Identifier.fromNamespaceAndPath(ExxxeeBackpack.MOD_ID, "close_window"));
+    public static final CustomPacketPayload.Type<CloseWindowPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ExxxeeBackpack.MOD_ID, "close_window"));
 
     private CloseWindowPayload(final FriendlyByteBuf input) {
         this(input.readVarInt());

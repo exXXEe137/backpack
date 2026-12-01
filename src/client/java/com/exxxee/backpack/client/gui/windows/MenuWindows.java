@@ -3,12 +3,12 @@ package com.exxxee.backpack.client.gui.windows;
 import com.exxxee.backpack.Inventory.menu.AbstractBackpackMenu;
 import com.exxxee.backpack.Inventory.menu.ModuleMenu;
 import com.exxxee.backpack.Inventory.menu.ShelfMenu;
-import com.exxxee.backpack.Inventory.menu.WindowBuiltInRegistries;
 import com.exxxee.backpack.Inventory.menu.WindowMenuType;
 import com.exxxee.backpack.api.IBackpackHost;
 import com.google.common.collect.Maps;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Player;
 
 import java.util.Map;
 
@@ -16,7 +16,7 @@ import static com.exxxee.backpack.ExxxeeBackpack.LOGGER;
 
 public class MenuWindows {
 
-    private static final Map<WindowMenuType<?>, MenuWindows.WindowConstructor<?, ?>> SCREENS = Maps.<WindowMenuType<?>, MenuWindows.WindowConstructor<?, ?>>newHashMap();
+    private static final Map<WindowMenuType<?>, MenuWindows.WindowConstructor<?, ?>> SCREENS = Maps.newHashMap();
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void create (final WindowMenuType<?> type, final Minecraft minecraft, final int windowId) {
@@ -35,9 +35,9 @@ public class MenuWindows {
     public static <M extends AbstractBackpackMenu, U extends AbstractBackpackWindows<M>> void register(
             final WindowMenuType<? extends M> type, final MenuWindows.WindowConstructor<M, U> factory
     ) {
-        MenuWindows.WindowConstructor<?, ?> prev = (MenuWindows.WindowConstructor<?, ?>)SCREENS.put(type, factory);
+        MenuWindows.WindowConstructor<?, ?> prev = SCREENS.put(type, factory);
         if (prev != null) {
-            throw new IllegalStateException("Duplicate registration for " + WindowBuiltInRegistries.MENU.get(type));
+            throw new IllegalStateException("Duplicate registration for " + type);
         }
     }
 
@@ -57,10 +57,12 @@ public class MenuWindows {
 
     public interface WindowConstructor<T extends AbstractBackpackMenu, U extends AbstractBackpackWindows<T>> {
         default void fromPacket(final WindowMenuType<T> type, final Minecraft minecraft, final int windowId) {
-            Container container = type.createContainer(minecraft.player);
-            ((IBackpackHost) minecraft.player).setBackpackContainer(windowId, container);
-            U window = this.create((T)type.create(windowId, minecraft.player, container));
-            ((IBackpackHost) minecraft.player).setBackpackMenu(windowId, window.menu);
+            Player player = minecraft.player;
+            if (player == null) return;
+            Container container = type.createContainer(player);
+            ((IBackpackHost) player).setBackpackContainer(windowId, container);
+            U window = this.create(type.create(windowId, player, container));
+            ((IBackpackHost) player).setBackpackMenu(windowId, window.menu);
             if (minecraft.screen instanceof BackpackWindowHost host) {
                 host.setBackpackWindow(windowId, window);
             }
