@@ -88,6 +88,10 @@ public class ShelfWindow extends AbstractBackpackWindows<ShelfMenu> {
         return this.tabColumnLeft();
     }
 
+    boolean isCollapsed() {
+        return this.collapsed;
+    }
+
     void toggleCollapsed() {
         this.collapsed = !this.collapsed;
         this.repositionElements();
