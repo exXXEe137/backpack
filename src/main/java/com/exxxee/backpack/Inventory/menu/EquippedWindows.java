@@ -1,8 +1,9 @@
-package com.exxxee.backpack;
+package com.exxxee.backpack.Inventory.menu;
 
 import com.exxxee.backpack.Inventory.menu.AbstractBackpackMenu;
 import com.exxxee.backpack.Inventory.menu.ShelfMenu;
 import com.exxxee.backpack.Inventory.menu.WindowMenuType;
+import com.exxxee.backpack.Network.WindowSync;
 import com.exxxee.backpack.api.IBackpackHost;
 import com.exxxee.backpack.container.ShelfContainer;
 import com.exxxee.backpack.item.BackpackItems;

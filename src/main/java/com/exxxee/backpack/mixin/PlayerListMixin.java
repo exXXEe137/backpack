@@ -1,6 +1,6 @@
 package com.exxxee.backpack.mixin;
 
-import com.exxxee.backpack.EquippedWindows;
+import com.exxxee.backpack.Inventory.menu.EquippedWindows;
 import net.minecraft.network.Connection;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;

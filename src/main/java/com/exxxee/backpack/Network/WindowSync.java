@@ -1,4 +1,4 @@
-package com.exxxee.backpack;
+package com.exxxee.backpack.Network;
 
 import com.exxxee.backpack.Inventory.menu.AbstractBackpackMenu;
 import com.exxxee.backpack.Inventory.menu.WindowBuiltInRegistries;

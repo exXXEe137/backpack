@@ -3,7 +3,7 @@ package com.exxxee.backpack.Inventory.menu;
 import com.exxxee.backpack.Datacomponent.BackpackDataComponents;
 import com.exxxee.backpack.Inventory.slot.ShelfSlot;
 import com.exxxee.backpack.Network.payload.ModuleMenuPayload;
-import com.exxxee.backpack.WindowSync;
+import com.exxxee.backpack.Network.WindowSync;
 import com.exxxee.backpack.api.IBackpackHost;
 import com.exxxee.backpack.api.WindowIdIssuer;
 import com.exxxee.backpack.container.ModuleContainer;
