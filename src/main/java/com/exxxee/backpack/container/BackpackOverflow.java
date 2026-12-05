@@ -7,7 +7,6 @@ import com.exxxee.backpack.Inventory.menu.ShelfMenu;
 import com.exxxee.backpack.api.IBackpackHost;
 import com.exxxee.backpack.item.BackpackItems;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.Container;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -28,22 +27,27 @@ public final class BackpackOverflow {
 
         List<ItemStack> modules = chest.getOrDefault(BackpackDataComponents.SHELF_MODULES, List.of());
         List<ItemStack> list = new ArrayList<>(modules);
-        boolean moved = false;
 
-        for (int i = 0; i < list.size() && !stack.isEmpty(); i++) {
+        List<ModuleContainer> targets = new ArrayList<>();
+        List<Integer> targetSlots = new ArrayList<>();
+        for (int i = 0; i < list.size(); i++) {
             ItemStack module = list.get(i);
             if (module.isEmpty() || !module.is(BackpackItems.MODULE)) continue;
-
             ModuleContainer container = openMenuContainer(player, i);
             if (container == null) {
                 container = new ModuleContainer(module.copy());
             }
-            moved |= insertInto(container, stack);
-            container.flush();
-            list.set(i, container.stack());
+            targets.add(container);
+            targetSlots.add(i);
         }
 
-        if (!moved) return false;
+        if (!QuickInsert.into(targets, stack)) return false;
+
+        for (int k = 0; k < targets.size(); k++) {
+            ModuleContainer container = targets.get(k);
+            container.flush();
+            list.set(targetSlots.get(k), container.stack());
+        }
 
         chest.set(BackpackDataComponents.SHELF_MODULES, list);
         refreshShelfMenu(player, list);
@@ -81,31 +85,4 @@ public final class BackpackOverflow {
         return null;
     }
 
-    private static boolean insertInto(final Container container, final ItemStack stack) {
-        boolean moved = false;
-        int size = container.getContainerSize();
-
-        for (int pass = 0; pass < 2 && !stack.isEmpty(); pass++) {
-            for (int slot = 0; slot < size && !stack.isEmpty(); slot++) {
-                ItemStack target = container.getItem(slot);
-                if (pass == 0) {
-                    if (target.isEmpty() || !ItemStack.isSameItemSameComponents(target, stack)) continue;
-                    int max = Math.min(target.getMaxStackSize(), stack.getMaxStackSize());
-                    if (target.getCount() >= max) continue;
-                    int add = Math.min(stack.getCount(), max - target.getCount());
-                    ItemStack merged = target.copy();
-                    merged.grow(add);
-                    container.setItem(slot, merged);
-                    stack.shrink(add);
-                    moved = true;
-                } else {
-                    if (!target.isEmpty() || !container.canPlaceItem(slot, stack)) continue;
-                    container.setItem(slot, stack.copy());
-                    stack.setCount(0);
-                    moved = true;
-                }
-            }
-        }
-        return moved;
-    }
 }
