@@ -54,7 +54,6 @@ public class MenuWindows {
         return constructor.create(menu);
     }
 
-
     public interface WindowConstructor<T extends AbstractBackpackMenu, U extends AbstractBackpackWindows<T>> {
         default void fromPacket(final WindowMenuType<T> type, final Minecraft minecraft, final int windowId) {
             Player player = minecraft.player;

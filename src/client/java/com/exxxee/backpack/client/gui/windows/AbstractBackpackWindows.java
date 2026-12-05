@@ -51,7 +51,6 @@ public abstract class AbstractBackpackWindows<T extends AbstractBackpackMenu> ex
     @Nullable
     private Slot lastClickSlot;
 
-
     private boolean isSplittingStack;
     private ItemStack draggingItem = ItemStack.EMPTY;
     private long quickdropTime;

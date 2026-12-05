@@ -32,7 +32,6 @@ public class ModuleTab extends ImageButton {
         return this.index;
     }
 
-
     public void select() {
         this.selected = true;
         ModuleMenu moduleMenu = this.moduleMenu();
@@ -42,7 +41,7 @@ public class ModuleTab extends ImageButton {
             ClientPlayNetworking.send(new ServerboundModuleInvokePayload(moduleMenu.containerId, true));
         }
         if (!(Minecraft.getInstance().screen instanceof BackpackWindowHost host)) return;
-        // 以宿主表为准，不看自己缓存的字段：窗口可能已经被 unselect / 关包摘掉了。
+
         if (host.getBackpackWindow(moduleMenu.containerId) != null) return;
         AbstractBackpackWindows<?> created = MenuWindows.window(moduleMenu);
         if (created == null) return;

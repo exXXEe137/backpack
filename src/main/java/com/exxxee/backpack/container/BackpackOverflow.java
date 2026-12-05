@@ -15,20 +15,11 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * 玩家物品栏装不下时的溢出：只把本体已经放不下的剩余，按架子格子下标顺序塞进已装备的模块。
- *
- * 写入走模块物品上的 MODULE_INVENTORY，和 ModuleContainer.flush 同一条；
- * 这只模块正开着菜单时，直接写菜单里的那份 ModuleContainer，再 flush。
- */
 public final class BackpackOverflow {
 
     private BackpackOverflow() {
     }
 
-    /**
-     * @return true 表示至少塞进去了一部分（和原版 {@code Inventory.add} 的返回值语义一致）。
-     */
     public static boolean insert(final Player player, final ItemStack stack) {
         if (stack.isEmpty() || player.level().isClientSide()) return false;
 
@@ -62,7 +53,6 @@ public final class BackpackOverflow {
         return true;
     }
 
-    /** 架子窗口开着时，把改过的模块格同步进那份菜单，免得下次开模块读到旧内容。 */
     private static void refreshShelfMenu(final Player player, final List<ItemStack> list) {
         if (!(player instanceof IBackpackHost host)) return;
         for (AbstractBackpackMenu menu : host.getBackpackMenus()) {
@@ -78,7 +68,6 @@ public final class BackpackOverflow {
         }
     }
 
-    /** 这只模块正的菜单开着时，拿菜单里那份容器；写它等于写玩家看得见的那份。 */
     private static ModuleContainer openMenuContainer(final Player player, final int shelfSlot) {
         if (!(player instanceof IBackpackHost host)) return null;
         for (AbstractBackpackMenu menu : host.getBackpackMenus()) {
@@ -92,7 +81,6 @@ public final class BackpackOverflow {
         return null;
     }
 
-    /** 先叠到已有的同类，再占空格。容器自己的 canPlaceItem 说了算。 */
     private static boolean insertInto(final Container container, final ItemStack stack) {
         boolean moved = false;
         int size = container.getContainerSize();

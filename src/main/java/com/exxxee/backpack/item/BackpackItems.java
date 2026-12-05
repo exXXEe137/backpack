@@ -19,14 +19,12 @@ import java.util.function.Function;
 
 public class BackpackItems {
 
-    //物品注册列表
     public static final Item BACKPACK_SHELF = registerItem("backpacks/backpack_shelf",new Item.Properties().stacksTo(1).equippable(net.minecraft.world.entity.EquipmentSlot.CHEST).component(BackpackDataComponents.SHELF_MODULES, new ArrayList<>(Collections.nCopies(4, ItemStack.EMPTY))));
     public static final Item BACKPACK_MODULE = registerItem("backpacks/backpack_module",new Item.Properties().stacksTo(1).component(BackpackDataComponents.MODULE_INVENTORY, ModuleInventoryData.EMPTY));
 
     public static final TagKey<Item> MODULE = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(ExxxeeBackpack.MOD_ID, "modules"));
     public static final TagKey<Item> MODULE_BLACKLIST = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(ExxxeeBackpack.MOD_ID, "module_blacklist"));
 
-    //物品注册方法
     private static Item registerItem(final String name, final Function<Item.Properties, Item> itemFactory, final Item.Properties properties) {
 
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(ExxxeeBackpack.MOD_ID, name));

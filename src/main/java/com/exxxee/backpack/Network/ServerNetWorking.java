@@ -9,6 +9,7 @@ import com.exxxee.backpack.Network.payload.ModuleMenuPayload;
 import com.exxxee.backpack.Network.payload.OpenWindowPayload;
 import com.exxxee.backpack.Network.payload.ServerboundModuleInvokePayload;
 import com.exxxee.backpack.Network.payload.ServerboundWindowClickPayload;
+import com.exxxee.backpack.Network.payload.ServerboundWindowCreativeSlotPayload;
 import com.exxxee.backpack.Network.payload.WindowContentPayload;
 import com.exxxee.backpack.Network.payload.WindowSlotPayload;
 import com.exxxee.backpack.api.IBackpackHost;
@@ -17,7 +18,6 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -32,31 +32,20 @@ public final class ServerNetWorking {
 		PayloadTypeRegistry.clientboundPlay().register(WindowContentPayload.TYPE, WindowContentPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(WindowSlotPayload.TYPE, WindowSlotPayload.STREAM_CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ServerboundWindowClickPayload.TYPE, ServerboundWindowClickPayload.STREAM_CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(ServerboundWindowCreativeSlotPayload.TYPE, ServerboundWindowCreativeSlotPayload.STREAM_CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ServerboundModuleInvokePayload.TYPE, ServerboundModuleInvokePayload.STREAM_CODEC);
 
 		ServerPlayNetworking.registerGlobalReceiver(ServerboundWindowClickPayload.TYPE, ServerNetWorking::windowClicky);
+		ServerPlayNetworking.registerGlobalReceiver(ServerboundWindowCreativeSlotPayload.TYPE, ServerNetWorking::windowCreativeSlot);
 		ServerPlayNetworking.registerGlobalReceiver(ServerboundModuleInvokePayload.TYPE, ServerNetWorking::moduleInvoke);
 	}
 
-	public static void windowClicky (ServerboundWindowClickPayload payload, ServerPlayNetworking.Context context) {
+	public static void windowClicky(ServerboundWindowClickPayload payload, ServerPlayNetworking.Context context) {
 		context.server().execute(() -> {
 			ServerPlayer player = context.player();
 			AbstractBackpackMenu menu = ((IBackpackHost) player).getBackpackMenu(payload.windowId());
 			if (menu == null || menu.containerId != payload.windowId()) return;
 			AbstractContainerMenu playerMenu = player.containerMenu;
-			boolean creative = player.hasInfiniteMaterials();
-			boolean quickMove = payload.containerInput() == ContainerInput.QUICK_MOVE;
-
-			if (creative && !quickMove && playerMenu.getCarried().isEmpty()) {
-				applyCreativeSlots(menu, payload.creativeSlots(), player);
-				applyInventory(player, payload.creativeInventorySlots());
-				if (playerMenu != player.inventoryMenu) {
-					applyMenuSlots(playerMenu, payload.creativeMenuSlots(), player);
-				}
-				flushShelf(player);
-				menu.broadcastChanges();
-				return;
-			}
 
 			playerMenu.suppressRemoteUpdates();
 			try {
@@ -67,6 +56,22 @@ public final class ServerNetWorking {
 			flushShelf(player);
 			menu.broadcastChanges();
 			playerMenu.broadcastChanges();
+		});
+	}
+
+	public static void windowCreativeSlot(ServerboundWindowCreativeSlotPayload payload, ServerPlayNetworking.Context context) {
+		context.server().execute(() -> {
+			ServerPlayer player = context.player();
+			if (!player.hasInfiniteMaterials()) return;
+			AbstractBackpackMenu menu = ((IBackpackHost) player).getBackpackMenu(payload.windowId());
+			if (menu == null || menu.containerId != payload.windowId()) return;
+
+			applyCreativeSlots(menu, payload.slots(), player);
+			applyInventory(player, payload.inventorySlots());
+
+			player.containerMenu.setCarried(payload.carried().copy());
+			flushShelf(player);
+			menu.broadcastChanges();
 		});
 	}
 
@@ -129,27 +134,13 @@ public final class ServerNetWorking {
 		for (Int2ObjectMap.Entry<ItemStack> entry : slots.int2ObjectEntrySet()) {
 			int index = entry.getIntKey();
 			if (index < 0 || index >= size) continue;
-			// 36.. = 盔甲/副手：创造模式的写包不该改这里，写进来就是把东西穿身上。
-			if (index >= 36) continue;
+
+			if (index >= 36 && index != 40) continue;
 			ItemStack stack = entry.getValue();
 			if (!stack.isEmpty() && (!stack.isItemEnabled(player.level().enabledFeatures()) || stack.getCount() > stack.getMaxStackSize())) {
 				continue;
 			}
 			player.getInventory().setItem(index, stack.copy());
-		}
-	}
-
-	private static void applyMenuSlots(AbstractContainerMenu menu, Int2ObjectMap<ItemStack> slots, ServerPlayer player) {
-		for (Int2ObjectMap.Entry<ItemStack> entry : slots.int2ObjectEntrySet()) {
-			int index = entry.getIntKey();
-			if (index < 0 || index >= menu.slots.size()) continue;
-			ItemStack stack = entry.getValue();
-			if (!stack.isEmpty() && (!stack.isItemEnabled(player.level().enabledFeatures()) || stack.getCount() > stack.getMaxStackSize())) {
-				continue;
-			}
-			Slot slot = menu.slots.get(index);
-			if (!stack.isEmpty() && !slot.mayPlace(stack)) continue;
-			slot.setByPlayer(stack.copy());
 		}
 	}
 

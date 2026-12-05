@@ -18,43 +18,58 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * 配方书把已装备模块里的物品也算进去。
- *
- * 两件事：
- * 1. {@link #account}：给 StackedItemContents 记数，书上有材料、判定能做。只算模块里面的东西，模块物品本身不算材料。
- * 2. {@link #pull}：判定能做之后，原版会从玩家物品栏的格子里搬材料；模块里的不在物品栏里，
- *    所以摆之前先把缺口那一格的材料搬进物品栏，让原版照常去拿。
- */
 public final class BackpackRecipeSupport {
 
     private BackpackRecipeSupport() {
     }
 
-    /** 生存模式、穿着背架时，把每个模块里的物品记进配方书的可用清单。 */
     public static void account(final Player player, final StackedItemContents contents) {
-        if (player == null || player.hasInfiniteMaterials()) return;   // 创造模式的配方书不看材料
+        if (player == null) return;
 
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
         if (!chest.is(BackpackItems.BACKPACK_SHELF)) return;
 
-        for (ItemStack module : chest.getOrDefault(BackpackDataComponents.SHELF_MODULES, List.<ItemStack>of())) {
+        List<ItemStack> modules = null;
+        if (player instanceof IBackpackHost host) {
+            for (AbstractBackpackMenu menu : host.getBackpackMenus()) {
+                if (menu instanceof ShelfMenu shelfMenu
+                        && !shelfMenu.slots.isEmpty()
+                        && shelfMenu.slots.getFirst().container instanceof ShelfContainer shelf) {
+                    modules = new ArrayList<>(shelf.getContainerSize());
+                    for (int i = 0; i < shelf.getContainerSize(); i++) {
+                        modules.add(shelf.getItem(i));
+                    }
+                    break;
+                }
+            }
+        }
+        if (modules == null) {
+            modules = chest.getOrDefault(BackpackDataComponents.SHELF_MODULES, List.<ItemStack>of());
+        }
+
+        for (int i = 0; i < modules.size(); i++) {
+            ItemStack module = modules.get(i);
             if (module.isEmpty() || !module.is(BackpackItems.MODULE)) continue;
-            ModuleInventoryData data = module.get(BackpackDataComponents.MODULE_INVENTORY);
-            if (data == null) continue;
-            for (ItemStack stack : data.toList()) {
-                if (!stack.isEmpty()) contents.accountSimpleStack(stack);
+
+            ModuleContainer live = openContainer(player, i);
+            if (live != null) {
+                for (int s = 0; s < live.getContainerSize(); s++) {
+                    ItemStack stack = live.getItem(s);
+                    if (!stack.isEmpty()) contents.accountSimpleStack(stack);
+                }
+            } else {
+                ModuleInventoryData data = module.get(BackpackDataComponents.MODULE_INVENTORY);
+                if (data == null) continue;
+                for (ItemStack stack : data.toList()) {
+                    if (!stack.isEmpty()) contents.accountSimpleStack(stack);
+                }
             }
         }
     }
 
-    /**
-     * 把物品栏里找不到的那一格材料，从模块搬一份到物品栏。
-     * 只在原版已经找不到匹配格子时调用，搬到物品栏之后原版自己会再去找。
-     */
     public static boolean pull(final Inventory inventory, final Player player,
                                final Holder<Item> item, final ItemStack existing, final int max) {
-        if (player == null || player.hasInfiniteMaterials() || max <= 0) return false;
+        if (player == null || max <= 0) return false;
 
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
         if (!chest.is(BackpackItems.BACKPACK_SHELF)) return false;

@@ -74,7 +74,6 @@ public abstract class AbstractContainerScreenMixin implements IBackpackHost, Bac
         return this.backpackWindows.get(windowId);
     }
 
-
     @Inject(method = "init", at = @At("TAIL"))
     public void backpack$init (CallbackInfo ci) {
         for (AbstractBackpackMenu menu : ((IBackpackHost) Minecraft.getInstance().player).getBackpackMenus()) {
@@ -84,12 +83,6 @@ public abstract class AbstractContainerScreenMixin implements IBackpackHost, Bac
             if (window == null) continue;
             this.setBackpackWindow(menu.containerId, window);
         }
-
-//        if (this.shelfWindow != null) return;
-//        AbstractBackpackMenu menu = ((IBackpackHost) Minecraft.getInstance().player).getShelfMenu();
-//        if (menu == null) return;
-//        this.shelfWindow = MenuWindows.shelf(menu);
-//        this.shelfMenu = (ShelfMenu) menu;
 
     }
 

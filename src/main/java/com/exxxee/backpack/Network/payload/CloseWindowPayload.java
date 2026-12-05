@@ -20,7 +20,6 @@ public record CloseWindowPayload (int windowId) implements CustomPacketPayload{
         output.writeVarInt(this.windowId);
     }
 
-
     @Override
     public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
         return TYPE;

@@ -70,11 +70,6 @@ public class ShelfContainer implements Container {
         this.menu = menu;
     }
 
-    /**
-     * 只写数据，不发包、不广播。
-     * 一次点击期间会被调用很多次，广播交给调用方在事务末尾统一做。
-     * 身上没有背架时直接返回：不再往脱下来那件上写。
-     */
     public void flush() {
         ItemStack chest = this.player.getItemBySlot(EquipmentSlot.CHEST);
         if (!chest.is(BackpackItems.BACKPACK_SHELF)) return;
@@ -83,6 +78,7 @@ public class ShelfContainer implements Container {
             snapshot.add(stack.copy());
         }
         chest.set(BackpackDataComponents.SHELF_MODULES, snapshot);
+        this.player.getInventory().setChanged();   
     }
 
     @Override

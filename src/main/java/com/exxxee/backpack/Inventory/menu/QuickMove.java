@@ -15,14 +15,10 @@ public final class QuickMove {
     public static void moveOutOfBackpack(Player player, ItemStack stack) {
         AbstractContainerMenu host = player.containerMenu;
         if (stack.isEmpty()) return;
-        if (!isCreativePicker(host) && host != player.inventoryMenu && moveRanges(host, player, stack, false, false)) {
+        if (host != player.inventoryMenu && moveRanges(host, player, stack, false, false)) {
             return;
         }
         moveRanges(host, player, stack, true, true);
-    }
-
-    private static boolean isCreativePicker(AbstractContainerMenu menu) {
-        return menu.getClass().getName().endsWith("CreativeModeInventoryScreen$ItemPickerMenu");
     }
 
     public static void offerPlayerInventoryRemainder(AbstractContainerMenu host, Player player, int slotIndex) {
@@ -101,7 +97,7 @@ public final class QuickMove {
     }
 
     private static boolean isPlayerInventory(Slot slot, Player player) {
-        // 只认主背包和快捷栏（0..35）。36.. 是盔甲和副手，Shift 不该把东西塞进去。
+
         return slot.container == player.getInventory() && slot.getContainerSlot() < 36;
     }
 }

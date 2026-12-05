@@ -17,14 +17,12 @@ public record ModuleInventoryData(ItemContainerContents items) {
 
     public static final ModuleInventoryData EMPTY = new ModuleInventoryData(ItemContainerContents.EMPTY);
 
-    // 读:内部 27 格 → 拷成新的列表返回(调用方随意改,不碰内部)
     public NonNullList<ItemStack> toList () {
         NonNullList<ItemStack> list = NonNullList.withSize(27, ItemStack.EMPTY);
         items.copyInto(list);
         return list;
     }
 
-    // 写:27 格列表 → 造新实例(record 不可变,所以是静态工厂,不是 setter)
     public static ModuleInventoryData fromList (List<ItemStack> list) {
         return new ModuleInventoryData(ItemContainerContents.fromItems(list));
     }

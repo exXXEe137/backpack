@@ -12,7 +12,6 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
 
-
 public class BackpackDataComponents {
 
     public static final DataComponentType<ModuleInventoryData> MODULE_INVENTORY = registerDatacomponent(
