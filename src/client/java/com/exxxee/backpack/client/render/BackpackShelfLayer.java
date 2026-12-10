@@ -1,6 +1,7 @@
 package com.exxxee.backpack.client.render;
 
 import com.exxxee.backpack.Datacomponent.BackpackDataComponents;
+import com.exxxee.backpack.Datacomponent.ShelfModulesData;
 import com.exxxee.backpack.item.BackpackItems;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
@@ -37,7 +38,7 @@ public class BackpackShelfLayer extends RenderLayer<AvatarRenderState, PlayerMod
          body.translateAndRotate(poseStack);
          poseStack.translate(0.0F, -0.875F, 0.125F);
          collector.submitModel(this.shelf, state, poseStack, SHELF_TEXTURE, light, OverlayTexture.NO_OVERLAY, state.outlineColor, (ModelFeatureRenderer.CrumblingOverlay)null);
-         List<ItemStack> modules = (List)chest.getOrDefault(BackpackDataComponents.SHELF_MODULES, List.of());
+         List<ItemStack> modules = chest.getOrDefault(BackpackDataComponents.SHELF_MODULES, ShelfModulesData.EMPTY).list();
          ModelPart[] mounts = new ModelPart[]{this.shelf.module0, this.shelf.module1, this.shelf.module2, this.shelf.module3};
 
          for(int i = 0; i < mounts.length; ++i) {

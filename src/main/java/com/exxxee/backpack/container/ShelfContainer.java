@@ -1,6 +1,7 @@
 package com.exxxee.backpack.container;
 
 import com.exxxee.backpack.Datacomponent.BackpackDataComponents;
+import com.exxxee.backpack.Datacomponent.ShelfModulesData;
 import com.exxxee.backpack.Inventory.menu.AbstractBackpackMenu;
 import com.exxxee.backpack.item.BackpackItems;
 import net.minecraft.core.NonNullList;
@@ -23,13 +24,14 @@ public class ShelfContainer implements Container {
     public ShelfContainer(Player player) {
         this.player = player;
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
-        List<ItemStack> modules = chest.is(BackpackItems.BACKPACK_SHELF)
-                ? chest.getOrDefault(BackpackDataComponents.SHELF_MODULES, List.of())
-                : List.of();
-        int size = modules.size();
+        ShelfModulesData modules = chest.is(BackpackItems.BACKPACK_SHELF)
+                ? chest.getOrDefault(BackpackDataComponents.SHELF_MODULES, ShelfModulesData.EMPTY)
+                : ShelfModulesData.EMPTY;
+        List<ItemStack> list = modules.list();
+        int size = list.size();
         this.items = NonNullList.withSize(size, ItemStack.EMPTY);
         for (int i = 0; i < size; i++) {
-            this.items.set(i, modules.get(i).copy());
+            this.items.set(i, list.get(i).copy());
         }
     }
 
@@ -77,7 +79,7 @@ public class ShelfContainer implements Container {
         for (ItemStack stack : this.items) {
             snapshot.add(stack.copy());
         }
-        chest.set(BackpackDataComponents.SHELF_MODULES, snapshot);
+        chest.set(BackpackDataComponents.SHELF_MODULES, new ShelfModulesData(snapshot));
         this.player.getInventory().setChanged();   
     }
 

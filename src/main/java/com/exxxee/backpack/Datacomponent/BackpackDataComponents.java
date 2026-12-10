@@ -1,16 +1,12 @@
 package com.exxxee.backpack.Datacomponent;
 
 import com.exxxee.backpack.ExxxeeBackpack;
-import com.mojang.serialization.Codec;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.ItemStack;
-
-import java.util.List;
 
 public class BackpackDataComponents {
 
@@ -22,12 +18,12 @@ public class BackpackDataComponents {
                     .networkSynchronized(ModuleInventoryData.STREAM_CODEC)
     );
 
-    public static final DataComponentType<List<ItemStack>> SHELF_MODULES = registerDatacomponent(
+    public static final DataComponentType<ShelfModulesData> SHELF_MODULES = registerDatacomponent(
             "shelf_module",
             DataComponentType
-                    .<List<ItemStack>>builder()
-                    .persistent(Codec.list(ItemStack.OPTIONAL_CODEC))
-                    .networkSynchronized(ItemStack.OPTIONAL_LIST_STREAM_CODEC)
+                    .<ShelfModulesData>builder()
+                    .persistent(ShelfModulesData.CODEC)
+                    .networkSynchronized(ShelfModulesData.STREAM_CODEC)
     );
 
     private static <T> DataComponentType<T> registerDatacomponent (

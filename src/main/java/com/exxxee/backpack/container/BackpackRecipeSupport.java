@@ -2,6 +2,7 @@ package com.exxxee.backpack.container;
 
 import com.exxxee.backpack.Datacomponent.BackpackDataComponents;
 import com.exxxee.backpack.Datacomponent.ModuleInventoryData;
+import com.exxxee.backpack.Datacomponent.ShelfModulesData;
 import com.exxxee.backpack.Inventory.menu.AbstractBackpackMenu;
 import com.exxxee.backpack.Inventory.menu.ModuleMenu;
 import com.exxxee.backpack.Inventory.menu.ShelfMenu;
@@ -44,7 +45,7 @@ public final class BackpackRecipeSupport {
             }
         }
         if (modules == null) {
-            modules = chest.getOrDefault(BackpackDataComponents.SHELF_MODULES, List.<ItemStack>of());
+            modules = chest.getOrDefault(BackpackDataComponents.SHELF_MODULES, ShelfModulesData.EMPTY).list();
         }
 
         for (int i = 0; i < modules.size(); i++) {
@@ -74,7 +75,7 @@ public final class BackpackRecipeSupport {
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
         if (!chest.is(BackpackItems.BACKPACK_SHELF)) return false;
 
-        List<ItemStack> modules = new ArrayList<>(chest.getOrDefault(BackpackDataComponents.SHELF_MODULES, List.<ItemStack>of()));
+        List<ItemStack> modules = new ArrayList<>(chest.getOrDefault(BackpackDataComponents.SHELF_MODULES, ShelfModulesData.EMPTY).list());
         boolean pulled = false;
 
         for (int i = 0; i < modules.size() && !pulled; i++) {
@@ -106,7 +107,7 @@ public final class BackpackRecipeSupport {
 
         if (!pulled) return false;
 
-        chest.set(BackpackDataComponents.SHELF_MODULES, modules);
+        chest.set(BackpackDataComponents.SHELF_MODULES, new ShelfModulesData(modules));
         refreshShelfMenu(player, modules);
         return true;
     }

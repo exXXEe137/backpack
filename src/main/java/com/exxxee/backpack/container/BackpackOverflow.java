@@ -1,6 +1,7 @@
 package com.exxxee.backpack.container;
 
 import com.exxxee.backpack.Datacomponent.BackpackDataComponents;
+import com.exxxee.backpack.Datacomponent.ShelfModulesData;
 import com.exxxee.backpack.Inventory.menu.AbstractBackpackMenu;
 import com.exxxee.backpack.Inventory.menu.ModuleMenu;
 import com.exxxee.backpack.Inventory.menu.ShelfMenu;
@@ -25,8 +26,7 @@ public final class BackpackOverflow {
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
         if (!chest.is(BackpackItems.BACKPACK_SHELF)) return false;
 
-        List<ItemStack> modules = chest.getOrDefault(BackpackDataComponents.SHELF_MODULES, List.of());
-        List<ItemStack> list = new ArrayList<>(modules);
+        List<ItemStack> list = new ArrayList<>(chest.getOrDefault(BackpackDataComponents.SHELF_MODULES, ShelfModulesData.EMPTY).list());
 
         List<ModuleContainer> targets = new ArrayList<>();
         List<Integer> targetSlots = new ArrayList<>();
@@ -49,7 +49,7 @@ public final class BackpackOverflow {
             list.set(targetSlots.get(k), container.stack());
         }
 
-        chest.set(BackpackDataComponents.SHELF_MODULES, list);
+        chest.set(BackpackDataComponents.SHELF_MODULES, new ShelfModulesData(list));
         refreshShelfMenu(player, list);
         if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.containerMenu.broadcastChanges();
