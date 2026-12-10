@@ -3,7 +3,9 @@
 	"package": "com.exxxee.backpack.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"AbstractContainerScreenMixin"
+		"AbstractContainerScreenMixin",
+		"HumanoidRenderStateMixin",
+		"HumanoidMobRendererMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
