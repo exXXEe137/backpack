@@ -1,0 +1,5 @@
+- [backpack-project-overview](backpack-project-overview.md) — 项目概况：路径、技术栈、构建方式
+- [backpack-architecture](backpack-architecture.md) — 源码结构、数据架构。现行状态在文首（2026-11-01）
+- [backpack-progress](backpack-progress.md) — 当前进度在文首（2026-11-01）。9 月清单已过时
+- [backpack-full-reference](backpack-full-reference.md) — 完整参考：架构、代码、对话历史、关键决策（2026-08-05 最新）
+- [work-style-objective-guide](work-style-objective-guide.md) — 协作规则：客观、不迎合、引导不代写、查证再说话

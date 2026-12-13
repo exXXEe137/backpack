@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(AbstractContainerMenu.class)
 public class AbstractContainerMenuMixin {
@@ -29,6 +30,19 @@ public class AbstractContainerMenuMixin {
             QuickMove.offerPlayerInventoryRemainder(host, player, slotIndex);
         }
         return moved;
+    }
+
+    /**
+     * 委托模式下的落点闸门：{@link QuickMove#delegateToHost} 把影子槽顶到
+     * 宿主玩家区起点 P 后调用 quickMoveStack，此处拒绝任何「目标区间落在
+     * 玩家区」的移动，使物品只能进宿主加工槽；进不去就留在影子槽（由
+     * 调用方收回），绝不落 inventory。
+     */
+    @Inject(method = "moveItemStackTo", at = @At("HEAD"), cancellable = true)
+    private void backpack$blockPlayerRegion(ItemStack stack, int startIndex, int endIndex, boolean reverseDirection, CallbackInfoReturnable<Boolean> cir) {
+        if (QuickMove.guardActive() && startIndex >= QuickMove.guardStart()) {
+            cir.setReturnValue(false);
+        }
     }
 
     @Inject(method = "removed", at = @At("HEAD"), cancellable = true)
