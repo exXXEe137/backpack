@@ -131,3 +131,24 @@ AbstractContainerScreenMixin（注入 AbstractContainerScreen）
 **Why:** 跟踪开发进度，知道哪些已完成、哪些是下一步。
 
 **How to apply:** 每次开发前检查此清单。项目概况见 [[backpack-project-overview]]，架构见 [[backpack-architecture]]，完整参考见 [[backpack-full-reference]]。
+
+---
+
+## 2026-12-13 模块槽快速移动 → 宿主加工槽（委托机制）
+
+**已落地（commit 5ba1a14）**
+- `QuickMove.delegateToHost(player, host, stack)`：把待移物品伪装成「宿主玩家区第一格的物品」——临时把一个 `ShadowSlot` 塞进 `host.slots[playerStart]`，调 `host.quickMoveStack(player, playerStart)`，让原版判定链原样跑，调用完立刻还原原槽。
+- `ShadowSlot`：`getItem()` 恒返回外部待移 stack；`set` / `setByPlayer` / `setChanged` / `onTake` 全吞掉；`mayPlace` / `mayPickup` 放行。玩家真实 Inventory 一字节不动。
+- 玩家区落点闸门 `AbstractContainerMenuMixin.backpack$blockPlayerRegion`：`moveItemStackTo` HEAD 处，`QuickMove.guardActive() && startIndex >= QuickMove.guardStart()` → 直接 `setReturnValue(false)`。物品要么进宿主加工槽，要么原样留在影子槽里（由调用方收回），**绝不落 inventory**（硬约束 2）。
+
+**本轮核证结论**（逐行比对原版 `AbstractContainerMenu.moveItemStackTo` 源码）
+- 原版语义：`destSlot` 从 `startSlot` 起扫到 `endSlot`（`backwards=true` 时从 `endSlot-1` 往下扫），区间是**左闭右开** `[startSlot, endSlot)`；分两段——先在已有同类物品上合并，再往空槽放。
+- 关键：`moveItemStackTo` 只认 `startSlot` / `endSlot` 两个数字，**不区分「加工槽」和「玩家槽」**；原版各菜单区分二者靠的是自己在 `quickMoveStack` 里传的区间。所以闸门必须拦「落点区间落在玩家区」，而不是靠槽的类型判断。
+- 落点区间 = 玩家区起点 P 之后的那个区间，即 `startIndex >= P`。
+
+**待办 / 风险（下次接着做）**
+- [ ] **闸门判据对「跨界区间」疑似仍有缺口（待实测确认）**：现判据是 `startIndex >= P`，只能拦「区间起点就在玩家区」。若某菜单的 `quickMoveStack` 传了一个**跨越** P 的区间（如 `[0, P+1)`），闸门会放行 → 物品可能落进玩家区第一格。稳妥判据应改成「区间与玩家区求交」：`endIndex > P && startIndex < 玩家区末槽+1` 才拦。先用原版各菜单（Furnace / Chest / ShulkerBox / Hopper / Crafter / Beacon / Enchantment / Grindstone / Merchant / Anvil / Smithing）的 `quickMoveStack` 实测区间清单确认到底有没有跨界调用，再决定改法——**没实测证据前别动判据**。
+- [ ] 端到端实测：箱子 / 熔炉界面 shift 移出模块物品 → 落宿主加工槽；加工槽满 → 留在模块槽不消失、不复制。
+- [ ] `AbstractContainerMenuMixin.backpack$afterQuickMove`（`doClick` TAIL）里的 `offerPlayerInventoryRemainder` 余量回收路径与委托模式并存，需实测确认不双收。
+
+**源码查证位置**：`mc_sources/net/minecraft/world/inventory/`（本地，gitignore 掉未上云；全量原版源码在 loom-cache 的 sources.jar，路径见 `dev-context/README.md`）。
