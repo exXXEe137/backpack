@@ -72,8 +72,13 @@ public abstract class PlayerMixin implements IBackpackHost, WindowIdIssuer {
 
     @Override
     public int nextWindowId() {
-        this.windowCounter = this.windowCounter % 100 + 1;
-        return this.windowCounter;
+        for (int i = 0; i < WindowIdIssuer.MAX_OPEN_WINDOWS; i++) {
+            this.windowCounter = this.windowCounter % WindowIdIssuer.MAX_OPEN_WINDOWS + 1;
+            if (!this.backpackMenus.containsKey(this.windowCounter)) {
+                return this.windowCounter;
+            }
+        }
+        return WindowIdIssuer.NO_WINDOW_ID;
     }
 
 }

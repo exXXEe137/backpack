@@ -64,6 +64,10 @@ public class ShelfMenu extends AbstractBackpackMenu implements ContainerListener
 
     private void createModule(ServerPlayer player, int shelfSlot, ItemStack stack) {
         int windowId = ((WindowIdIssuer) player).nextWindowId();
+        if (windowId == WindowIdIssuer.NO_WINDOW_ID) {
+            WindowSync.notifyWindowLimit(player);
+            return;
+        }
         IBackpackHost host = (IBackpackHost) player;
         ModuleContainer container = new ModuleContainer(stack);
         ModuleMenu menu = new ModuleMenu(windowId, player, container);
