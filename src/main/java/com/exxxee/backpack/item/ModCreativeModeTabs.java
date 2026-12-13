@@ -12,11 +12,11 @@ import net.minecraft.world.item.ItemStack;
 
 public class ModCreativeModeTabs {
 
-    public static final ResourceKey<CreativeModeTab> CREATEBACKPACK_TAB =ResourceKey.create(
-            BuiltInRegistries.CREATIVE_MODE_TAB.key(), Identifier.fromNamespaceAndPath(ExxxeeBackpack.MOD_ID, "createbackpack")
+    public static final ResourceKey<CreativeModeTab> EXSBACKPACK_TAB =ResourceKey.create(
+            BuiltInRegistries.CREATIVE_MODE_TAB.key(), Identifier.fromNamespaceAndPath(ExxxeeBackpack.MOD_ID, "exsbackpack")
     );
 
-    public static final CreativeModeTab CREATEBACKPACK = FabricCreativeModeTab.builder()
+    public static final CreativeModeTab EXSBACKPACK = FabricCreativeModeTab.builder()
             .icon(() -> new ItemStack(BackpackItems.BACKPACK_SHELF))
             .title(Component.translatable("itemGroup.exxxeebackpack"))
             .displayItems((parameters, output) -> {
@@ -26,7 +26,7 @@ public class ModCreativeModeTabs {
 
     public static void register() {
         ExxxeeBackpack.LOGGER.info("Registering CreativeModeTabs");
-        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, CREATEBACKPACK_TAB, CREATEBACKPACK);
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, EXSBACKPACK_TAB, EXSBACKPACK);
     }
 
 }

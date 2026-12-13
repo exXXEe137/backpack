@@ -21,7 +21,7 @@ metadata:
 
 - **路径**：`D:\workspace\backpack`
 - **版本**：**Fabric 26.1.2**（不是 1.21.1 — 用户曾纠正过我的版本错误）
-- **modid**：`createbackpack-fly-mod`
+- **modid**：`exxxeebackpack`（构建名/jar 名 `exsbackpack`；旧构建名已于 2026-12-13 统一改为 `exsbackpack`）
 - **包名**：`com.exxxee.backpack`
 - **构建**：Gradle + Fabric Loom 1.16.1，Java 25（兼容 21）
 - **教学**：教学模式（用户敲，我引导）

@@ -16,7 +16,7 @@ loom {
 	splitEnvironmentSourceSets()
 
 	mods {
-		"createbackpack-fly-mod" {
+		"exsbackpack-fly-mod" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}

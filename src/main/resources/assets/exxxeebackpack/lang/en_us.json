@@ -1,6 +1,6 @@
 {
   "item.exxxeebackpack.backpacks.backpack_shelf": "Backpack Shelf",
   "item.exxxeebackpack.backpacks.backpack_module": "Backpack Module",
-  "itemGroup.exxxeebackpack": "Createbackpack Tabs",
+  "itemGroup.exxxeebackpack": "Exsbackpack Tabs",
   "message.exxxeebackpack.window_limit": "Backpack window limit reached (%s), cannot open more windows"
 }
