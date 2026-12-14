@@ -152,3 +152,21 @@ AbstractContainerScreenMixin（注入 AbstractContainerScreen）
 - [ ] `AbstractContainerMenuMixin.backpack$afterQuickMove`（`doClick` TAIL）里的 `offerPlayerInventoryRemainder` 余量回收路径与委托模式并存，需实测确认不双收。
 
 **源码查证位置**：`mc_sources/net/minecraft/world/inventory/`（本地，gitignore 掉未上云；全量原版源码在 loom-cache 的 sources.jar，路径见 `dev-context/README.md`）。
+
+## 2026-12-14 结果槽溢出进模块（commit 967516b）
+
+**已落地**
+- `QuickMove.offerResultToModule(host, player, slotIndex)`：`backpack$afterQuickMove` 里 `moved` 为空、且源槽是 `ResultSlot` / `FurnaceResultSlot` 时接管。
+- `BackpackOverflow.insertAll(player, stack)`：先跨模块用 `QuickInsert.capacity` 合计空间，`total < stack.getCount()` 直接返回 false、一个不动。
+- `QuickInsert.capacity(container, stack)`：纯探测、不改容器。口径与 `mergePass` / `emptyPass` 一致（空槽按 `min(stack.getMaxStackSize(), container.getMaxStackSize())`，同类栈按差值）。
+- 塞入成功后 `slot.remove(count)` 再 `slot.onTake(player, taken)`，触发材料消耗 / 成就 / 剩余物；合成场景循环到模块塞满或材料耗尽（guard 64）。
+
+**行为改变**：原版「背包满则产物留结果槽不动」改成「先试着整批进模块」。
+
+**为什么必须原子**：产物要整批落位才能安全地从结果槽取走并触发 `onTake`；半塞入会造成复制或残留。
+
+**已知缺口**
+- 只认 `ResultSlot` / `FurnaceResultSlot`，切石机 / 砂轮等匿名 `Slot` 结果槽不在覆盖内。
+- 宿主普通容器槽（箱子物品、熔炉输入槽）shift + 物品栏满仍不落模块——`offerPlayerInventoryRemainder` 只认 `slot.container == player.getInventory()`。
+
+**实测**：2026-12-14 用户实机确认通过（合成 + 烧炼）。
