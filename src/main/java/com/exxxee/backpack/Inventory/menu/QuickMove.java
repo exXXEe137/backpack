@@ -1,11 +1,15 @@
 package com.exxxee.backpack.Inventory.menu;
 
 import com.exxxee.backpack.api.IBackpackHost;
+import com.exxxee.backpack.container.BackpackOverflow;
 import com.exxxee.backpack.container.ModuleContainer;
+import com.exxxee.backpack.container.QuickInsert;
 import com.exxxee.backpack.mixin.AbstractContainerMenuAccessor;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.FurnaceResultSlot;
+import net.minecraft.world.inventory.ResultSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -79,6 +83,40 @@ public final class QuickMove {
             }
             host.slots.set(playerStart, original);
         }
+    }
+
+    /**
+     * 结果槽溢出：合成/烧炼产物在背包塞不下（原版 {@code quickMoveStack} 返回
+     * EMPTY 且槽位残留物品）时，整批塞进背架上的模块。
+     * <p>
+     * 原子性：{@link BackpackOverflow#insertAll} 先跨模块合计空间、确认整批塞得下
+     * 才动手，塞不下一个不动（产物留结果槽、材料不消耗），绝不半塞入造成复制。
+     * 塞入后从结果槽移除并调用 {@code onTake} 触发材料消耗/成就/剩余物处理；
+     * 合成场景下循环直到 module 塞满或材料耗尽，一改原版「背包满则不动」的行为。
+     */
+    public static void offerResultToModule(AbstractContainerMenu host, Player player, int slotIndex) {
+        if (player.level().isClientSide()) return;
+        if (host instanceof AbstractBackpackMenu || player.containerMenu != host) return;
+        if (slotIndex < 0 || slotIndex >= host.slots.size()) return;
+        Slot slot = host.slots.get(slotIndex);
+        if (!(slot instanceof ResultSlot) && !(slot instanceof FurnaceResultSlot)) return;
+        if (!slot.hasItem() || !slot.mayPickup(player)) return;
+
+        int guard = 0;
+        while (guard++ < 64) {
+            ItemStack produced = slot.getItem();
+            if (produced.isEmpty()) return;
+            if (!BackpackOverflow.insertAll(player, produced.copy())) return;
+
+            ItemStack taken = slot.remove(produced.getCount());
+            if (slot.getItem().isEmpty()) {
+                slot.setByPlayer(ItemStack.EMPTY);
+            } else {
+                slot.setChanged();
+            }
+            slot.onTake(player, taken);
+        }
+        host.broadcastChanges();
     }
 
     public static void offerPlayerInventoryRemainder(AbstractContainerMenu host, Player player, int slotIndex) {

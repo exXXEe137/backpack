@@ -57,6 +57,51 @@ public final class BackpackOverflow {
         return true;
     }
 
+    /**
+     * 整批原子溢出：只有「背架上所有模块合计空间 >= 整批数量」时才塞入，否则
+     * 一个不动返回 false。用于合成/烧炼产物——产物必须整批落位才能安全地从结果
+     * 槽取走并触发 {@code onTake}，半塞入会造成复制或残留。
+     */
+    public static boolean insertAll(final Player player, final ItemStack stack) {
+        if (stack.isEmpty() || player.level().isClientSide()) return false;
+
+        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        if (!chest.is(BackpackItems.BACKPACK_SHELF)) return false;
+
+        List<ItemStack> list = new ArrayList<>(chest.getOrDefault(BackpackDataComponents.SHELF_MODULES, ShelfModulesData.EMPTY).list());
+
+        List<ModuleContainer> targets = new ArrayList<>();
+        List<Integer> targetSlots = new ArrayList<>();
+        int total = 0;
+        for (int i = 0; i < list.size(); i++) {
+            ItemStack module = list.get(i);
+            if (module.isEmpty() || !module.is(BackpackItems.MODULE)) continue;
+            ModuleContainer container = openMenuContainer(player, i);
+            if (container == null) {
+                container = new ModuleContainer(module.copy());
+            }
+            targets.add(container);
+            targetSlots.add(i);
+            total += QuickInsert.capacity(container, stack);
+        }
+
+        if (total < stack.getCount()) return false;
+        if (!QuickInsert.into(targets, stack)) return false;
+
+        for (int k = 0; k < targets.size(); k++) {
+            ModuleContainer container = targets.get(k);
+            container.flush();
+            list.set(targetSlots.get(k), container.stack());
+        }
+
+        chest.set(BackpackDataComponents.SHELF_MODULES, new ShelfModulesData(list));
+        refreshShelfMenu(player, list);
+        if (player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.containerMenu.broadcastChanges();
+        }
+        return true;
+    }
+
     private static void refreshShelfMenu(final Player player, final List<ItemStack> list) {
         if (!(player instanceof IBackpackHost host)) return;
         for (AbstractBackpackMenu menu : host.getBackpackMenus()) {

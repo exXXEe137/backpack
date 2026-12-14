@@ -31,6 +31,28 @@ public final class QuickInsert {
         return moved;
     }
 
+    /**
+     * 探测容器还能容纳多少该物品，不改动容器。用于「先确认整批塞得下再动手」，
+     * 避免半塞入导致复制或污染。口径与 {@link #mergePass}/{@link #emptyPass} 一致。
+     */
+    public static int capacity(final Container container, final ItemStack stack) {
+        if (stack.isEmpty()) return 0;
+        int total = 0;
+        int size = container.getContainerSize();
+        int containerMax = Math.min(stack.getMaxStackSize(), container.getMaxStackSize());
+        for (int slot = 0; slot < size; slot++) {
+            if (!container.canPlaceItem(slot, stack)) continue;
+            ItemStack target = container.getItem(slot);
+            if (target.isEmpty()) {
+                total += containerMax;
+            } else if (ItemStack.isSameItemSameComponents(target, stack)) {
+                int max = Math.min(target.getMaxStackSize(), stack.getMaxStackSize());
+                total += Math.max(0, max - target.getCount());
+            }
+        }
+        return total;
+    }
+
     private static boolean mergePass(final Container container, final ItemStack stack) {
         boolean moved = false;
         int size = container.getContainerSize();

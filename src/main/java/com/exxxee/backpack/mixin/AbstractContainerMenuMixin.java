@@ -26,6 +26,10 @@ public class AbstractContainerMenuMixin {
     )
     private ItemStack backpack$afterQuickMove(ItemStack moved, @Local(argsOnly = true, ordinal = 0) int slotIndex, @Local(argsOnly = true) Player player) {
         AbstractContainerMenu host = (AbstractContainerMenu) (Object) this;
+        // 结果槽（合成/烧炼产物）在背包塞不下时溢出进当前打开的模块
+        if (moved.isEmpty() && slotIndex >= 0 && slotIndex < host.slots.size()) {
+            QuickMove.offerResultToModule(host, player, slotIndex);
+        }
         if (moved.isEmpty() || slotIndex < 0 || slotIndex >= host.slots.size() || !ItemStack.isSameItem(host.slots.get(slotIndex).getItem(), moved)) {
             QuickMove.offerPlayerInventoryRemainder(host, player, slotIndex);
         }
